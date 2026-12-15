@@ -580,7 +580,9 @@ components:
         id:
           type: string
         metadata:
-          type: string
+          type:
+          - string
+          - 'null'
           contentEncoding: base64
         name:
           type: string
@@ -610,7 +612,9 @@ components:
         id:
           type: string
         metadata:
-          type: string
+          type:
+          - string
+          - 'null'
           contentEncoding: base64
         name:
           type: string
@@ -845,7 +849,9 @@ components:
         id:
           type: string
         metadata:
-          type: string
+          type:
+          - string
+          - 'null'
           contentEncoding: base64
         name:
           type: string
