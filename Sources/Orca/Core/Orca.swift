@@ -195,6 +195,8 @@ public enum Orca {
 
         _ = try await storeManager.purchase(product, appAccountToken: token)
         cachedEntitlements = nil
+        // Trial eligibility ends with a purchase.
+        cachedStoreProducts = nil
     }
 
     // MARK: - Private
