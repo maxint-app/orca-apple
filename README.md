@@ -62,6 +62,20 @@ try await Orca.purchase(entitlement: product.entitlement)
 
 Each variant carries `id`, `name`, `currencyCode`, `description`, `formattedPrice`, `price`, and its backing `TenantEntitlement`.
 
+### Free trials
+
+A subscription's introductory offer, when it is a free trial, shows as `freeTrialDays`.
+`isEligibleForFreeTrial` says whether the current Apple ID can still use it, and
+`eligibleFreeTrialDays` combines both: the days, or `nil` when there is no trial or the
+customer already used one. Days follow orca-android: a week is 7, a month 30, a year 365
+(not calendar months), multiplied by the offer's period count.
+
+```swift
+if case .subscription(let sub) = product, let days = sub.eligibleFreeTrialDays {
+    print("Start your \(days)-day free trial")
+}
+```
+
 ## Development
 
 The OpenAPI client is generated from the Orca server OpenAPI spec:

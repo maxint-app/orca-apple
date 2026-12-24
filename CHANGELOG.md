@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.3
+
+- Feature: free-trial intro offers. Subscription products expose
+  `freeTrialDays` (days of the introductory offer when it is a free trial, else
+  nil), `isEligibleForFreeTrial` (`Product.SubscriptionInfo.isEligibleForIntroOffer`
+  for the current Apple ID) and `eligibleFreeTrialDays` (the days only when
+  eligible, else nil), on `StoreProduct` and `SubscriptionData`. Same as
+  orca-android's `trialDays`: a week is 7 days, a month 30, a year 365 (not
+  calendar months), times the offer's `periodCount`.
+- `queryProducts` is re-fetched after a purchase, since eligibility ends with it.
+
 ## 1.0.2
 
 - Fix: purchases now carry the Orca customer UUID as the StoreKit

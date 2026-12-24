@@ -80,11 +80,18 @@ actor StoreManager {
     func mapToStoreProducts(
         _ platformProducts: [Product],
         entitlements: [Components.Schemas.TenantEntitlement]
-    ) -> [StoreProduct] {
+    ) async -> [StoreProduct] {
         let productByID = Dictionary(
             uniqueKeysWithValues: platformProducts.map { ($0.id, $0) }
         )
         let currencyCode = Locale.current.currencyCode ?? "USD"
+
+        var eligible: [String: Bool] = [:]
+        for product in platformProducts {
+            if let info = product.subscription {
+                eligible[product.id] = await info.isEligibleForIntroOffer
+            }
+        }
 
         return entitlements.compactMap { entitlement -> StoreProduct? in
             let productID = entitlement.products.appstore.product_id
@@ -101,7 +108,9 @@ actor StoreManager {
                         entitlement: entitlement,
                         price: product.price,
                         formattedPrice: product.displayPrice,
-                        subscriptionPeriod: product.subscription?.subscriptionPeriod
+                        subscriptionPeriod: product.subscription?.subscriptionPeriod,
+                        freeTrialDays: FreeTrial.days(of: product.subscription?.introductoryOffer),
+                        isEligibleForFreeTrial: eligible[product.id] ?? false
                     )
                 )
 
