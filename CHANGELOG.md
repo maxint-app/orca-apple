@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- Fix: purchases now carry the Orca customer UUID as the StoreKit
+  `appAccountToken`. Without it the backend could not tie an App Store
+  transaction to the customer and `activeEntitlements()` stayed empty.
+  `Orca.purchase` now throws `OrcaError.customerNotIdentified` unless
+  `Orca.identify` succeeded first.
+
 ## 1.0.1
 
 - Fix: `metadata` on `TenantEntitlement`, `TenantEntitlementProduct` and

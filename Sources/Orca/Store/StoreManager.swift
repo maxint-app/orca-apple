@@ -21,8 +21,14 @@ actor StoreManager {
         return try await Product.products(for: uniqueIDs)
     }
 
-    func purchase(_ product: Product) async throws -> Transaction {
-        let result = try await product.purchase()
+    /// Purchase options carrying the Orca customer UUID as the transaction's
+    /// `appAccountToken`, which the Orca backend uses to tie it to the customer.
+    nonisolated static func purchaseOptions(appAccountToken: UUID?) -> Set<Product.PurchaseOption> {
+        appAccountToken.map { [.appAccountToken($0)] } ?? []
+    }
+
+    func purchase(_ product: Product, appAccountToken: UUID?) async throws -> Transaction {
+        let result = try await product.purchase(options: Self.purchaseOptions(appAccountToken: appAccountToken))
 
         switch result {
         case .success(let verification):

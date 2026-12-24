@@ -216,3 +216,32 @@ private func makeTestEntitlement(
         products: products
     )
 }
+
+@MainActor
+struct PurchaseTokenTests {
+
+    @Test func purchaseWithoutIdentifyThrows() async {
+        Orca.configure(configuration: OrcaConfiguration(publicKey: "k", environment: .sandbox))
+        await #expect(throws: OrcaError.self) {
+            _ = try Orca.appAccountToken(customerId: nil)
+        }
+    }
+
+    @Test func invalidCustomerIdThrows() {
+        #expect(throws: OrcaError.self) {
+            _ = try Orca.appAccountToken(customerId: "not-a-uuid")
+        }
+    }
+
+    @Test func customerIdParsesCaseInsensitively() throws {
+        let uuid = UUID()
+        #expect(try Orca.appAccountToken(customerId: uuid.uuidString.lowercased()) == uuid)
+        #expect(try Orca.appAccountToken(customerId: uuid.uuidString) == uuid)
+    }
+
+    @Test func optionsIncludeAppAccountToken() {
+        let uuid = UUID()
+        #expect(StoreManager.purchaseOptions(appAccountToken: uuid) == [.appAccountToken(uuid)])
+        #expect(StoreManager.purchaseOptions(appAccountToken: nil).isEmpty)
+    }
+}
