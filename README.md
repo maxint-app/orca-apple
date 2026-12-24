@@ -47,7 +47,7 @@ let products = try await Orca.queryProducts()
 let activeProducts = try await Orca.activeProduct()
 let activeEntitlements = try await Orca.activeEntitlements()
 
-// purchase
+// purchase (requires identify first; throws OrcaError.customerNotIdentified otherwise)
 let product = products.first!
 try await Orca.purchase(entitlement: product.entitlement)
 ```

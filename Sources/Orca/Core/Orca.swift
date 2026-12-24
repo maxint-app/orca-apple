@@ -175,6 +175,7 @@ public enum Orca {
 
     public static func purchase(entitlement: Components.Schemas.TenantEntitlement) async throws {
         try ensureConfigured()
+        let token = try appAccountToken()
 
         let productID = entitlement.products.appstore.product_id
 
@@ -192,7 +193,7 @@ public enum Orca {
             }
         }
 
-        _ = try await storeManager.purchase(product)
+        _ = try await storeManager.purchase(product, appAccountToken: token)
         cachedEntitlements = nil
     }
 
@@ -202,6 +203,18 @@ public enum Orca {
         guard configuration != nil else {
             throw OrcaError.notConfigured
         }
+    }
+
+    /// The identified customer's UUID, sent as the StoreKit `appAccountToken`.
+    private static func appAccountToken() throws -> UUID {
+        try appAccountToken(customerId: customerId)
+    }
+
+    static func appAccountToken(customerId: String?) throws -> UUID {
+        guard let id = customerId, let token = UUID(uuidString: id) else {
+            throw OrcaError.customerNotIdentified
+        }
+        return token
     }
 
     private static func fetchPlatformProducts(
@@ -230,7 +243,7 @@ public enum OrcaError: Error, LocalizedError {
         case .notConfigured:
             return "Orca is not configured. Call Orca.configure(configuration:) before using other methods."
         case .customerNotIdentified:
-            return "Customer not identified. Call Orca.identify(customerEmail:) first."
+            return "Customer not identified. Call Orca.identify(customerEmail:) before purchasing so the purchase is linked to the customer."
         case .productNotFound(let id):
             return "Product not found: \(id)"
         case .alreadyOwned(let name):
